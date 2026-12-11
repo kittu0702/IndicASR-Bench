@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indicasr-bench"
+version = "0.1.0"
+description = "Lexical and meaning-preservation (intent/entity) evaluation for Indic speech recognition"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Korada P S K Vijaya Vikhyath" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+asr = ["torch", "transformers>=4.40", "datasets>=2.18", "soundfile", "librosa"]
+judge = ["openai>=1.30"]
+
+[project.scripts]
+indicasr-bench = "indicasr_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
