@@ -1,5 +1,9 @@
 # IndicASR-Bench
 
+[![tests](https://github.com/kittu0702/IndicASR-Bench/actions/workflows/tests.yml/badge.svg)](https://github.com/kittu0702/IndicASR-Bench/actions/workflows/tests.yml)
+![python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+
 **Does the transcript keep the meaning, not just the words?**
 An evaluation toolkit for speech recognition in Indian languages (Telugu, Hindi, Tamil) that reports
 lexical metrics (WER, CER) side by side with LLM-judged **intent** and **entity** preservation,
