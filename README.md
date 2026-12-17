@@ -9,8 +9,41 @@ An evaluation toolkit for speech recognition in Indian languages (Telugu, Hindi,
 lexical metrics (WER, CER) side by side with LLM-judged **intent** and **entity** preservation,
 and tests how both hold up under noise.
 
-> Status: **work in progress.** The scoring pipeline and tests are in place; benchmark runs on FLEURS
-> are next. No results are published yet, and none are claimed here until they are reproducible from this repo.
+> Status: **work in progress.** First lexical baseline (WER/CER) is below. LLM-judged intent/entity
+> scores for the same transcripts are next.
+
+## First results: Whisper on FLEURS (lexical metrics)
+
+50 FLEURS test utterances per language, `faster-whisper` (CTranslate2, fp16, beam 5) with the language
+forced, clean audio and white noise mixed at 10 dB SNR. Corpus-level WER/CER after normalization.
+
+| Model | Language | WER clean | WER 10 dB | CER clean | CER 10 dB |
+|---|---|---|---|---|---|
+| whisper-small | Hindi | 0.555 | 0.674 | 0.285 | 0.391 |
+| whisper-medium | Hindi | **0.384** | 0.487 | **0.166** | 0.254 |
+| whisper-small | Tamil | 0.762 | 1.028 | 0.330 | 0.543 |
+| whisper-medium | Tamil | **0.598** | 0.748 | **0.236** | 0.397 |
+| whisper-small | Telugu | 1.090 | 1.103 | 0.939 | 0.964 |
+| whisper-medium | Telugu | 1.071 | 1.048 | 0.853 | 0.834 |
+
+What stands out so far:
+
+- **Telugu is effectively unsupported by multilingual Whisper.** WER is above 1.0 for both sizes, and going
+  from small to medium barely helps, while Hindi and Tamil improve clearly with model size.
+- **Noise hurts Hindi and Tamil, but not Telugu,** because Telugu output is already mostly wrong on clean audio.
+- **Script failures, not just word errors.** On clean Telugu audio, 14-16 of 50 outputs were mostly in another script
+  (8 of them Devanagari, per model) and 5-6 were empty. WER scores Telugu written in Devanagari the same as
+  nonsense, even when parts of the meaning survive. This is exactly the gap the intent/entity judge is meant to measure.
+
+Full table: [`results/report.md`](results/report.md). Reproduce:
+
+```bash
+indicasr-bench transcribe --model faster-whisper:small  --limit 50 --snr clean 10
+indicasr-bench transcribe --model faster-whisper:medium --limit 50 --snr clean 10
+indicasr-bench score runs/transcripts.jsonl && indicasr-bench report runs/scored.jsonl
+```
+
+Caveats: 50 utterances per language is a small sample; numbers will move with the full test split.
 
 ## Why
 
@@ -77,7 +110,9 @@ tests/           offline unit tests: python -m unittest tests/test_core.py
 ## Roadmap
 
 - [x] Lexical metrics, normalization, LLM judge, noise mixing, reporting, tests
-- [ ] Baseline runs: Whisper (small / large-v3) and an Indic ASR model on FLEURS te / hi / ta, clean and noisy
+- [x] Baseline runs: Whisper small / medium on FLEURS te / hi / ta, clean and 10 dB (50 utterances each)
+- [ ] Add Whisper large-v3 and an Indic-specialised ASR model; full test split
+- [ ] Intent/entity judge scores for the same transcripts
 - [ ] Code-mixed test set (Telugu-English, Hindi-English)
 - [ ] Judge reliability: agreement with human labels on a sample
 - [ ] Error analysis write-up
